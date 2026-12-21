@@ -2299,7 +2299,7 @@ function drawBlessPage(c, T, alpha){
   }
   drawPageTabs(c);
   if(screenPage === 'prod'){
-    drawWinChrome(c, W, '❖ 产品展示 · PRODUCT SHOWCASE ❖');
+    drawWinChrome(c, W, '❖ 解决方案 · SOLUTIONS ❖');
     drawProductPageBody(c, T, now, hot, alpha);
     drawPageHints(c, now, alpha);
     c.restore();
@@ -2488,7 +2488,7 @@ function drawPageTabs(c){
     spacedText(c, label, r.x + r.w / 2, r.y + r.h / 2 + 1, 1.5);
   };
   tab(PAGE_TABS.bless, 'bless', '✦ 祝福墙 · BLESSING');
-  tab(PAGE_TABS.prod, 'prod', '❖ 产品 · PRODUCTS');
+  tab(PAGE_TABS.prod, 'prod', '❖ 方案 · SOLUTIONS');
 }
 
 /* 窗口外框（祝福墙 / 产品展示共用） */
@@ -2548,37 +2548,94 @@ function drawPageHints(c, now, alpha){
   }
   c.textAlign = 'center';
   c.font = "19px 'Silkscreen','PingFang SC',sans-serif";
-  c.fillStyle = 'rgba(255,226,170,.7)';
-  c.fillText(screenPage === 'prod'
-    ? '点击左侧产品列表切换 · 右侧为 3D 模型展示位'
-    : '点击方框输入祝福 · ENTER 送上祝福 · ESC 退出全屏', 500, 706);
+  const hintTxt = screenPage === 'prod'
+    ? '点击左侧方案切换 · 查看核心数据与方案组成'
+    : '点击方框输入祝福 · ENTER 送上祝福 · ESC 退出全屏';
+  if(screenPage === 'prod'){
+    // 方案页底部操作提示加暗色底托：压在红色像素地砖上也清晰可读
+    const tw = c.measureText(hintTxt).width;
+    roundRect(c, 500 - tw / 2 - 24, 706 - 17, tw + 48, 34, 17);
+    c.fillStyle = 'rgba(24,6,9,.84)'; c.fill();
+    c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,206,110,.46)'; c.stroke();
+    c.fillStyle = 'rgba(255,232,184,.94)';
+  }else{
+    c.fillStyle = 'rgba(255,226,170,.7)';
+  }
+  c.fillText(hintTxt, 500, 706);
   c.textAlign = 'left';
 }
 
 /* ============================================================
-   产品展示页：左侧产品列表 · 右侧 3D 模型展示位
-   产品文案为占位内容，后续直接改 PRODUCTS 即可
+   产品与解决方案页：左侧 4 大解决方案 · 右侧方案详情面板
+   文案来自公司 4 张解决方案海报（已精简优化），后续直接改 PRODUCTS 即可
    ============================================================ */
+const F_TITLE = "'Silkscreen','PingFang SC',sans-serif";
+const F_CN = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+const F_PIX = "'Press Start 2P',monospace";
+function fitFont(c, text, maxW, weight, size, family, minSize){
+  let s = size;
+  c.font = weight + ' ' + s + 'px ' + family;
+  while(s > minSize && c.measureText(text).width > maxW){ s -= 0.5; c.font = weight + ' ' + s + 'px ' + family; }
+  return s;
+}
 const PRODUCTS = [
-  { id:'pa10', code:'P-01', name:'BG-PA10 Pro', en:'MEETING CONTROL PANEL', tag:'会议中控 · 10.1" 触控屏' },
-  { id:'x1', code:'P-02', name:'智能机柜 X1', en:'SMART CABINET', tag:'边缘计算 · 模块化部署' },
-  { id:'m2', code:'P-03', name:'会议终端 M2', en:'MEETING HUB', tag:'4K 协作 · 全向拾音' },
-  { id:'e3', code:'P-04', name:'能源网关 E3', en:'ENERGY GATEWAY', tag:'多协议接入 · 边缘算力' },
-  { id:'v4', code:'P-05', name:'移动空间 V4', en:'MOBILE SPACE', tag:'模块化舱体 · 定制改装' }
+  {
+    id:'meet', code:'S-01', num:'01', name:'会议室预订管理系统', en:'BINGMEETING', enS:'BINGMEETING', tag:'空间预约', icon:'room',
+    sub:'一站式会议体验 · 助力企业降本增效',
+    kpi:[ ['30%', '空间平均利用率'], ['全终端', 'Web · 移动 · 门厅屏'], ['大数据', '空间效能可视分析'] ],
+    pts:[
+      ['多端融合极速预订', '即找即用，告别空跑'],
+      ['超时未签到自动释放', '杜绝“幽灵占座”'],
+      ['会后即时释放', '消除会议提前结束空置'],
+      ['空间效能可视分析', '大数据助力降本增效']
+    ],
+    parts:[ '门厅屏', '门口屏', '移动端', 'Web 管理后台' ]
+  },
+  {
+    id:'ctrl', code:'S-02', num:'02', name:'新一代智能控制系统', en:'SMART CONTROL SYSTEM', enS:'SMART CONTROL', tag:'智能控制', icon:'chip',
+    sub:'智能连接 · 边缘计算 · 高效可靠',
+    kpi:[ ['7×24h', '工业级稳定运行'], ['边缘计算', '断网本地自主执行'], ['全协议', 'RS232 / 485 / IR / IP'] ],
+    pts:[
+      ['智能控制', '全面设备控制与自动化管理'],
+      ['高效处理', '强大算力支持，多任务并行'],
+      ['稳定可靠', '工业级设计，7×24 小时运行'],
+      ['安全可信 · 灵活扩展', '多重防护，丰富接口协议']
+    ],
+    parts:[ 'CM1000', 'CM2000', 'CM3000', 'PA10 Pro' ]
+  },
+  {
+    id:'byom', code:'S-03', num:'03', name:'BYOM 解决方案', en:'BRING YOUR OWN MEETING', enS:'BYOM · WIRELESS', tag:'无线协作', icon:'screen',
+    sub:'自带设备入会 · 统一协作管理 · 安全高效连接',
+    kpi:[ ['一键直连', '无线共享与云会议'], ['全平台', 'Win · macOS · iOS · 安卓'], ['全空间', '小中大及指挥中心'] ],
+    pts:[
+      ['一键直连', '无线共享与云会议，一键入会'],
+      ['全平台覆盖', 'Win / macOS / iOS / Android'],
+      ['MP-542', '多格式演示器，接口丰富即插即用'],
+      ['UC-511 / Bingcast', '协作切换 · 无线投屏与自带设备']
+    ],
+    parts:[ 'MP-542', 'UC-511', 'Bingcast' ]
+  },
+  {
+    id:'matrix', code:'S-04', num:'04', name:'分布式及矩阵', en:'AV/KVM OVER IP · MATRIX', enS:'AV/KVM · MATRIX', tag:'信号传输', icon:'grid',
+    sub:'NW 分布式系统 · CPS 4K 超高清矩阵',
+    kpi:[ ['4K60', '1G SFP · 4:4:4 超清'], ['5K', '极清点对点倍线'], ['HDCP 2.3', '全通道 · 双向通信'] ],
+    pts:[
+      ['NW 分布式系统', '1G SFP 光纤，4K60 4:4:4 超清'],
+      ['全接口', 'USB2.0 · RS-232 · 音频加解嵌'],
+      ['CPS 无缝矩阵', '4K 超高清 HDMI 无缝切换'],
+      ['5K 极清倍线', 'HDCP 2.3 全通道双向通信']
+    ],
+    parts:[ 'NW 分布式', 'CPS 矩阵', 'SFP 光纤', 'KVM' ]
+  }
 ];
 const prodState = { sel: 0 };
-/* 3D 模型接入位：模型到手后写入
-   MODEL_SLOTS['x1'] = { draw(canvasCtx, stageRect, T){ ... } }  —— 也可换成 GLB 渲染结果每帧画进纹理 */
+/* 3D 模型接入位（保留）：模型到手后写入
+   MODEL_SLOTS['meet'] = { draw(c, rect, T){ ... } }  —— 会自动替换详情面板右上角的 3D 徽标位 */
 const MODEL_SLOTS = {};
-/* 产品实拍/渲染图（3D 模型接入前先展示产品图；模型到手后在 MODEL_SLOTS 里按 id 接入即可覆盖） */
-const PROD_IMG = {};
-(function(){
-  const srcs = { pa10: 'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Ej9wbRPpHo53HoxQanrcax5xnEd' };
-  for(const k in srcs){ const im = new Image(); im.crossOrigin = 'anonymous'; im.src = srcs[k]; PROD_IMG[k] = im; }
-})();
 const PROD = {
-  listX:178, listY:186, itemW:232, itemH:77, gap:7,
-  stage:{ x:426, y:186, w:396, h:400 }
+  listX:178, listY:186, itemW:232, itemH:95, gap:8,
+  panel:{ x:426, y:186, w:396, h:404 },
+  emblem:{ x:734, y:228, s:62 }
 };
 function prodItemRect(i){ return { x:PROD.listX, y:PROD.listY + i * (PROD.itemH + PROD.gap), w:PROD.itemW, h:PROD.itemH }; }
 function prodHit(lx, ly){
@@ -2588,154 +2645,278 @@ function prodHit(lx, ly){
   return null;
 }
 
-/* 2.5D 产品卡片：把平面产品图按透视逐列重采样，绕 Y 轴左右轻微转动（后续接真 3D 模型时在 MODEL_SLOTS 里替换） */
-function drawCard3D(c, im, cx, cy, w, h, angY){
-  const N = 28, D = 3.6, sw = im.naturalWidth, sh2 = im.naturalHeight;
-  const sinA = Math.sin(angY), cosA = Math.cos(angY);
+/* 方案徽标：3D 线框小图标（会议室平面 / 控制芯片 / 投屏 / 矩阵），也作为 3D 模型接入位 */
+function drawSolutionEmblem(c, kind, x, y, s, T){
+  const cx = x + s / 2, cy = y + s / 2;
+  roundRect(c, x, y, s, s, 8);
+  c.fillStyle = 'rgba(10,8,22,.78)'; c.fill();
+  c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,214,120,.45)'; c.stroke();
+  // 四角金色刻度
+  c.strokeStyle = FEST.goldHi; c.lineWidth = 2;
+  const m = 4, L = 7;
+  [[x+m,y+m,1,1],[x+s-m,y+m,-1,1],[x+m,y+s-m,1,-1],[x+s-m,y+s-m,-1,-1]].forEach(([px,py,dx,dy]) => {
+    c.beginPath(); c.moveTo(px + dx * L, py); c.lineTo(px, py); c.lineTo(px, py + dy * L); c.stroke();
+  });
   c.save();
-  c.imageSmoothingEnabled = true;
-  for(let i = 0; i < N; i++){
-    const u0 = i / N - 0.5, u1 = (i + 1) / N - 0.5, um = (u0 + u1) * 0.5;
-    const s0 = D / (D - sinA * u0), s1 = D / (D - sinA * u1), sm = D / (D - sinA * um);
-    const x0 = cx + u0 * cosA * w * s0, x1 = cx + u1 * cosA * w * s1;
-    const hh = h * sm;
-    c.drawImage(im, i * sw / N, 0, sw / N + 0.5, sh2, x0, cy - hh / 2, (x1 - x0) + 0.8, hh);
+  c.strokeStyle = FEST.gold; c.fillStyle = FEST.goldHi; c.lineWidth = 2; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.shadowColor = '#ff9a2e'; c.shadowBlur = 9;
+  const pulse = 0.5 + 0.5 * Math.sin(T * 2.6);
+  if(kind === 'room'){
+    // 等距会议室平面：2×2 分割 + 高亮在用房间
+    const w = 19, h = 11;
+    const P = [[cx, cy - h], [cx + w, cy], [cx, cy + h], [cx - w, cy]];
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m01 = mid(P[0], P[1]), m12 = mid(P[1], P[2]), m23 = mid(P[2], P[3]), m30 = mid(P[3], P[0]);
+    c.beginPath(); c.moveTo(P[0][0], P[0][1]); c.lineTo(m01[0], m01[1]); c.lineTo(cx, cy); c.lineTo(m30[0], m30[1]); c.closePath();
+    c.fillStyle = 'rgba(255,214,120,' + (0.22 + 0.26 * pulse).toFixed(2) + ')'; c.fill();
+    c.beginPath(); c.moveTo(P[0][0], P[0][1]); for(let i = 1; i < 4; i++) c.lineTo(P[i][0], P[i][1]); c.closePath(); c.stroke();
+    c.lineWidth = 1.4; c.globalAlpha = 0.72;
+    c.beginPath(); c.moveTo(m01[0], m01[1]); c.lineTo(m23[0], m23[1]); c.moveTo(m30[0], m30[1]); c.lineTo(m12[0], m12[1]); c.stroke();
+    c.globalAlpha = 1;
+    c.fillStyle = FEST.goldHi; c.beginPath(); c.arc(cx + w / 2, cy + h / 2, 2.2, 0, Math.PI * 2); c.fill();
+  }else if(kind === 'chip'){
+    // 智能控制：菱形芯片 + 引脚 + 呼吸内核
+    const r = 12.5;
+    c.beginPath(); c.moveTo(cx, cy - r - 6); c.lineTo(cx + 6, cy - r); c.moveTo(cx + r + 6, cy); c.lineTo(cx + r, cy);
+    c.moveTo(cx, cy + r + 6); c.lineTo(cx, cy + r); c.moveTo(cx - r - 6, cy); c.lineTo(cx - r, cy);
+    c.moveTo(cx + 7.5, cy - r - 7.5); c.lineTo(cx + 11.5, cy - 11.5 + 4); c.stroke();
+    c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(cx, cy - r); c.lineTo(cx + r, cy); c.lineTo(cx, cy + r); c.lineTo(cx - r, cy); c.closePath(); c.stroke();
+    const r2 = 6.5;
+    c.fillStyle = 'rgba(255,214,120,' + (0.26 + 0.30 * pulse).toFixed(2) + ')';
+    c.beginPath(); c.moveTo(cx, cy - r2); c.lineTo(cx + r2, cy); c.lineTo(cx, cy + r2); c.lineTo(cx - r2, cy); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = FEST.goldHi; c.beginPath(); c.arc(cx, cy, 2.1, 0, Math.PI * 2); c.fill();
+  }else if(kind === 'screen'){
+    // BYOM：无线投屏 + 信号波
+    roundRect(c, cx - 17, cy - 13, 34, 22, 3); c.stroke();
+    c.beginPath(); c.moveTo(cx - 8, cy + 15); c.lineTo(cx + 8, cy + 15); c.moveTo(cx, cy + 9); c.lineTo(cx, cy + 15); c.stroke();
+    c.lineWidth = 1.7;
+    for(let i = 0; i < 3; i++){
+      const ph = (pulse + i * 0.33) % 1;
+      c.globalAlpha = 0.30 + 0.70 * (i === 0 ? ph : ph);
+      c.beginPath(); c.arc(cx + 5, cy - 4, 5 + i * 3.6, -Math.PI * 0.46, Math.PI * 0.10); c.stroke();
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = FEST.goldHi; c.beginPath(); c.arc(cx + 5, cy - 4, 1.9, 0, Math.PI * 2); c.fill();
+  }else{
+    // 分布式及矩阵：3×3 矩阵节点 + 流动光路
+    const d = 10;
+    c.lineWidth = 1.2; c.globalAlpha = 0.55;
+    for(let i = -1; i <= 1; i++){
+      c.beginPath(); c.moveTo(cx - d * 1.55, cy + i * d); c.lineTo(cx + d * 1.55, cy + i * d); c.stroke();
+      c.beginPath(); c.moveTo(cx + i * d, cy - d * 1.55); c.lineTo(cx + i * d, cy + d * 1.55); c.stroke();
+    }
+    c.globalAlpha = 1;
+    const hotIdx = Math.floor(T * 2.2) % 9;
+    let k = 0;
+    for(let iy = -1; iy <= 1; iy++) for(let ix = -1; ix <= 1; ix++){
+      const on = k === hotIdx;
+      if(on){
+        c.fillStyle = FEST.goldHi; c.beginPath(); c.arc(cx + ix * d, cy + iy * d, 3.3, 0, Math.PI * 2); c.fill();
+      }else{
+        c.fillStyle = 'rgba(255,214,120,.58)';
+        c.fillRect(cx + ix * d - 1.5, cy + iy * d - 1.5, 3, 3);
+      }
+      k++;
+    }
+    c.strokeStyle = 'rgba(255,242,184,' + (0.45 + 0.45 * pulse).toFixed(2) + ')'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - d, cy - d); c.lineTo(cx, cy); c.lineTo(cx + d, cy + d); c.stroke();
   }
   c.restore();
 }
 
 function drawProductPageBody(c, T, now, hot, alpha){
-  const S = PROD.stage;
+  const S = PROD.panel;
   const sel = PRODUCTS[prodState.sel];
+  const total = PRODUCTS.length;
 
-  // ---------- 左：产品列表（5 项） ----------
-  for(let i = 0; i < PRODUCTS.length; i++){
+  // ---------- 左：4 大解决方案列表 ----------
+  for(let i = 0; i < total; i++){
     const p = PRODUCTS[i], r = prodItemRect(i), on = i === prodState.sel, hv = hot(r);
-    roundRect(c, r.x, r.y, r.w, r.h, 8);
+    roundRect(c, r.x, r.y, r.w, r.h, 9);
     if(on){
       const g = c.createLinearGradient(r.x, 0, r.x + r.w, 0);
-      g.addColorStop(0, 'rgba(255,206,110,.30)'); g.addColorStop(1, 'rgba(130,24,16,.55)');
+      g.addColorStop(0, 'rgba(255,206,110,.34)'); g.addColorStop(1, 'rgba(130,24,16,.58)');
       c.fillStyle = g;
       c.shadowColor = 'rgba(255,170,60,.55)'; c.shadowBlur = 16;
       c.fill(); c.shadowBlur = 0;
       c.lineWidth = 3; c.strokeStyle = FEST.goldHi; c.stroke();
-      c.fillStyle = FEST.goldHi; c.fillRect(r.x + 3, r.y + 14, 5, r.h - 28);
+      c.fillStyle = FEST.goldHi; c.fillRect(r.x + 4, r.y + 14, 5, r.h - 28);
     }else{
-      c.fillStyle = hv ? 'rgba(78,16,15,.92)' : 'rgba(46,9,11,.86)'; c.fill();
+      c.fillStyle = hv ? 'rgba(82,17,15,.94)' : 'rgba(44,9,11,.88)'; c.fill();
       c.lineWidth = hv ? 2.5 : 2; c.strokeStyle = hv ? FEST.gold : 'rgba(255,206,110,.45)'; c.stroke();
     }
+    // 第一行：编号 + 分类标签
     c.textAlign = 'left';
-    c.fillStyle = on ? FEST.goldHi : 'rgba(255,206,110,.55)';
-    c.font = "15px 'Press Start 2P',monospace";
-    c.fillText(p.code, r.x + 20, r.y + 19);
-    c.fillStyle = on ? FEST.goldHi : (hv ? FEST.cream : 'rgba(255,248,220,.86)');
-    c.font = "700 23px 'Silkscreen','PingFang SC',sans-serif";
-    c.fillText(p.name, r.x + 20, r.y + 43);
-    c.fillStyle = on ? 'rgba(255,232,170,.85)' : 'rgba(255,224,170,.5)';
-    c.font = "10px 'Silkscreen',monospace";
-    c.fillText(p.en, r.x + 20, r.y + 66);
-    // 右侧小三角指示
+    c.fillStyle = on ? FEST.goldHi : 'rgba(255,206,110,.6)';
+    c.font = "12px 'Press Start 2P',monospace";
+    c.fillText(p.code, r.x + 20, r.y + 22);
+    c.textAlign = 'right';
+    c.fillStyle = on ? 'rgba(255,238,196,.9)' : 'rgba(255,214,140,.48)';
+    c.font = "600 12px " + F_CN;
+    c.fillText(p.tag, r.x + r.w - 30, r.y + 22);
+    // 第二行：中文名称（超宽自动缩小）
+    c.textAlign = 'left';
+    c.fillStyle = on ? FEST.goldHi : (hv ? FEST.cream : 'rgba(255,248,220,.9)');
+    fitFont(c, p.name, r.w - 62, 700, 21, F_TITLE, 15);
+    c.fillText(p.name, r.x + 20, r.y + 52);
+    // 第三行：英文名
+    c.fillStyle = on ? 'rgba(255,234,176,.88)' : 'rgba(255,224,170,.52)';
+    const pEn = p.enS || p.en;
+    fitFont(c, pEn, r.w - 44, 400, 10, F_PIX, 7.5);
+    c.fillText(pEn, r.x + 20, r.y + 76);
+    // 右侧小三角指示（选中时轻微呼吸位移）
     c.fillStyle = on ? FEST.goldHi : 'rgba(255,206,110,.5)';
-    const ax = r.x + r.w - 24, ay = r.y + r.h / 2;
-    c.beginPath(); c.moveTo(ax, ay - 8); c.lineTo(ax + 8, ay); c.lineTo(ax, ay + 8); c.closePath(); c.fill();
+    const ax = r.x + r.w - 19 + (on ? Math.sin(T * 4) * 2 : 0), ay = r.y + 52;
+    c.beginPath(); c.moveTo(ax, ay - 7); c.lineTo(ax + 7, ay); c.lineTo(ax, ay + 7); c.closePath(); c.fill();
   }
 
-  // ---------- 右：3D 模型展示位 ----------
-  roundRect(c, S.x, S.y, S.w, S.h, 10);
+  // ---------- 右：方案详情面板 ----------
+  const sx = S.x, sy = S.y, sw = S.w, sh = S.h;
+  const X0 = sx + 26, X1 = sx + sw - 26, IW = X1 - X0;
+  roundRect(c, sx, sy, sw, sh, 10);
   c.fillStyle = '#070912'; c.fill();
   c.save();
-  roundRect(c, S.x, S.y, S.w, S.h, 10); c.clip();
-  const sx = S.x, sy = S.y, sw = S.w, sh = S.h;
-  const bx = sx + sw / 2;
-  // 背景径向光
-  const rg = c.createRadialGradient(bx, sy + sh * 0.42, 8, bx, sy + sh * 0.42, sw * 0.74);
-  rg.addColorStop(0, 'rgba(96,42,64,.55)'); rg.addColorStop(0.55, 'rgba(30,14,28,.35)'); rg.addColorStop(1, 'rgba(4,5,12,0)');
-  c.fillStyle = rg; c.fillRect(sx, sy, sw, sh);
-  // 透视网格地板
-  const hz = sy + sh * 0.60;
-  c.strokeStyle = 'rgba(255,206,110,.20)'; c.lineWidth = 1;
-  for(let i = -7; i <= 7; i++){
-    c.beginPath(); c.moveTo(bx, hz); c.lineTo(bx + i * 54, sy + sh + 8); c.stroke();
-  }
-  for(let i = 1; i <= 6; i++){
-    const k = i / 6;
-    const y = hz + (sy + sh - hz) * (k * k);
-    c.globalAlpha = alpha * (1 - k * 0.55);
-    c.beginPath(); c.moveTo(sx, y); c.lineTo(sx + sw, y); c.stroke();
-  }
-  c.globalAlpha = alpha;
-  c.strokeStyle = 'rgba(255,214,120,.42)'; c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(sx, hz); c.lineTo(sx + sw, hz); c.stroke();
-  // 展台底座（椭圆环）
-  const by = sy + sh - 84;
-  c.save();
-  c.translate(bx, by); c.scale(1, 0.30);
-  c.fillStyle = 'rgba(255,206,110,.10)'; c.beginPath(); c.arc(0, 0, 122, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = 'rgba(255,214,120,.70)'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 106, 0, Math.PI * 2); c.stroke();
-  c.strokeStyle = 'rgba(255,214,120,.30)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 78, 0, Math.PI * 2); c.stroke();
-  c.restore();
+  roundRect(c, sx, sy, sw, sh, 10); c.clip();
 
-  // 模型内容：有接入模型就画模型，没有就画旋转线框占位
+  // 背景径向暖光
+  const rg = c.createRadialGradient(sx + sw * 0.78, sy + 64, 8, sx + sw * 0.78, sy + 64, 300);
+  rg.addColorStop(0, 'rgba(128,42,54,.60)'); rg.addColorStop(0.55, 'rgba(42,14,30,.30)'); rg.addColorStop(1, 'rgba(7,9,18,0)');
+  c.fillStyle = rg; c.fillRect(sx, sy, sw, sh);
+  const rg2 = c.createRadialGradient(sx + 40, sy + sh, 8, sx + 40, sy + sh, 260);
+  rg2.addColorStop(0, 'rgba(120,30,22,.35)'); rg2.addColorStop(1, 'rgba(7,9,18,0)');
+  c.fillStyle = rg2; c.fillRect(sx, sy, sw, sh);
+  // 细网格底纹
+  c.strokeStyle = 'rgba(255,206,110,.055)'; c.lineWidth = 1;
+  for(let gx = sx + 26; gx < sx + sw; gx += 26){ c.beginPath(); c.moveTo(gx, sy); c.lineTo(gx, sy + sh); c.stroke(); }
+  for(let gy = sy + 24; gy < sy + sh; gy += 26){ c.beginPath(); c.moveTo(sx, gy); c.lineTo(sx + sw, gy); c.stroke(); }
+  // 超大编号水印
+  c.textAlign = 'right';
+  c.font = "150px 'Press Start 2P',monospace";
+  c.fillStyle = 'rgba(255,206,110,.045)';
+  c.fillText(sel.num, sx + sw - 2 + Math.sin(T * 0.5) * 3, sy + sh * 0.60);
+  c.textAlign = 'left';
+
+  // 顶部 meta 行
+  c.font = "10px 'Press Start 2P',monospace";
+  c.fillStyle = 'rgba(255,214,120,.74)';
+  c.fillText('SOLUTION · ' + sel.code, X0, sy + 27);
+  c.textAlign = 'right';
+  c.fillStyle = 'rgba(255,214,120,.5)';
+  c.fillText(sel.num + ' / 0' + total, PROD.emblem.x - 12, sy + 27);
+  c.textAlign = 'left';
+
+  // 右上角徽标位（3D 模型接入后优先画模型，否则画线框徽标）
+  const E = PROD.emblem;
   const slot = MODEL_SLOTS[sel.id];
   if(slot && typeof slot.draw === 'function'){
-    c.save();
-    slot.draw(c, S, T);
-    c.restore();
+    c.save(); slot.draw(c, { x:E.x, y:E.y, w:E.s, h:E.s }, T); c.restore();
     c.globalAlpha = alpha;
-  }else if(PROD_IMG[sel.id] && PROD_IMG[sel.id].complete && PROD_IMG[sel.id].naturalWidth){
-    const im = PROD_IMG[sel.id];
-    const bob = Math.sin(T * 1.4) * 4;
-    const maxW = sw - 50, maxH = sh * 0.46;
-    let iw = maxW, ih = iw * im.naturalHeight / im.naturalWidth;
-    if(ih > maxH){ ih = maxH; iw = ih * im.naturalWidth / im.naturalHeight; }
-    const cy0 = sy + sh * 0.505 + bob;           // 内容整体下移，悬在展台正上方
-    const pg = c.createRadialGradient(bx, cy0 + ih * 0.1, 8, bx, cy0 + ih * 0.1, iw * 0.62);
-    pg.addColorStop(0, 'rgba(255,206,110,.24)'); pg.addColorStop(1, 'rgba(255,206,110,0)');
-    c.fillStyle = pg; c.fillRect(sx, sy, sw, sh);
-    c.globalAlpha = alpha;
-    drawCard3D(c, im, bx, cy0, iw, ih, Math.sin(T * 0.85) * 0.42);
   }else{
-    const cx = bx, cy = sy + sh * 0.42 + Math.sin(T * 1.4) * 4;
-    const ay = T * 0.85, ax = 0.50 + Math.sin(T * 0.5) * 0.12;
-    const sz = 56;
-    const V = [];
-    for(let i = 0; i < 8; i++){
-      const X = (i & 1 ? 1 : -1) * sz, Y = (i & 2 ? 1 : -1) * sz * 0.86, Z = (i & 4 ? 1 : -1) * sz;
-      const x1 = X * Math.cos(ay) - Z * Math.sin(ay);
-      const z1 = X * Math.sin(ay) + Z * Math.cos(ay);
-      const y1 = Y * Math.cos(ax) - z1 * Math.sin(ax);
-      const z2 = Y * Math.sin(ax) + z1 * Math.cos(ax);
-      const persp = 340 / (340 + z2);
-      V.push([cx + x1 * persp, cy + y1 * persp, z2]);
-    }
-    const E = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
-    c.lineCap = 'round';
-    for(const [a, b] of E){
-      const front = (V[a][2] + V[b][2]) < 0;
-      c.strokeStyle = front ? FEST.goldHi : 'rgba(255,206,110,.40)';
-      c.lineWidth = front ? 4 : 2.5;
-      if(front){ c.shadowColor = '#ffb43c'; c.shadowBlur = 12; }
-      c.beginPath(); c.moveTo(V[a][0], V[a][1]); c.lineTo(V[b][0], V[b][1]); c.stroke();
-      c.shadowBlur = 0;
-    }
-    c.lineCap = 'butt';
-    for(const v of V){ if(v[2] < 0){ c.fillStyle = '#fff2b8'; c.fillRect(Math.round(v[0]) - 2, Math.round(v[1]) - 2, 4, 4); } }
-    for(let i = 0; i < 3; i++){
-      const a = T * 1.3 + i * 2.094;
-      const ox = cx + Math.cos(a) * 112, oy = cy + 26 + Math.sin(a) * 14;
-      c.fillStyle = i === 0 ? FEST.goldHi : 'rgba(255,214,120,.7)';
-      c.fillRect(Math.round(ox) - 2, Math.round(oy) - 2, 4, 4);
-    }
-    // 占位说明
-    c.textAlign = 'center';
-    c.font = "700 21px 'Silkscreen','PingFang SC',sans-serif";
-    c.fillStyle = FEST.goldHi;
-    c.fillText('3D 模型接入位 · 待接入', bx, sy + sh - 34);
-    c.font = "13px 'Silkscreen',monospace";
-    c.fillStyle = 'rgba(255,230,180,.58)';
-    c.fillText('MODEL SLOT READY · ' + sel.id.toUpperCase(), bx, sy + sh - 13);
-    c.textAlign = 'left';
+    drawSolutionEmblem(c, sel.icon, E.x, E.y, E.s, T);
   }
+
+  // 标题 + 副标题
+  c.fillStyle = FEST.goldHi;
+  c.shadowColor = 'rgba(255,150,40,.75)'; c.shadowBlur = 14;
+  fitFont(c, sel.name, E.x - 12 - X0, 700, 26, F_TITLE, 17);
+  c.fillText(sel.name, X0, sy + 68);
+  c.shadowBlur = 0;
+  c.fillStyle = 'rgba(255,240,205,.86)';
+  fitFont(c, sel.sub, E.x - 12 - X0, 600, 14.5, F_CN, 10.5);
+  c.fillText(sel.sub, X0, sy + 96);
+
+  // 三项关键数据
+  const kw = 108, kg = 10, ky = sy + 118, kh = 52;
+  for(let i = 0; i < sel.kpi.length; i++){
+    const kx = X0 + i * (kw + kg);
+    roundRect(c, kx, ky, kw, kh, 8);
+    c.fillStyle = 'rgba(255,206,110,.075)'; c.fill();
+    c.lineWidth = 1.8; c.strokeStyle = 'rgba(255,206,110,.40)'; c.stroke();
+    c.fillStyle = 'rgba(255,214,120,.62)'; c.fillRect(kx + 14, ky, kw - 28, 2);
+    c.textAlign = 'center';
+    c.fillStyle = FEST.goldHi;
+    fitFont(c, sel.kpi[i][0], kw - 12, 700, 21, F_TITLE, 13);
+    c.fillText(sel.kpi[i][0], kx + kw / 2, ky + 19);
+    c.fillStyle = 'rgba(255,232,190,.68)';
+    fitFont(c, sel.kpi[i][1], kw - 10, 500, 11.5, F_CN, 7.8);
+    c.fillText(sel.kpi[i][1], kx + kw / 2, ky + 38);
+  }
+  c.textAlign = 'left';
+
+  // 分隔线 + 菱形装饰
+  const dy = sy + 184, dmx = sx + sw / 2;
+  c.strokeStyle = 'rgba(255,206,110,.28)'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(X0, dy); c.lineTo(dmx - 12, dy); c.moveTo(dmx + 12, dy); c.lineTo(X1, dy); c.stroke();
+  c.fillStyle = FEST.gold;
+  c.beginPath(); c.moveTo(dmx, dy - 5); c.lineTo(dmx + 5, dy); c.lineTo(dmx, dy + 5); c.lineTo(dmx - 5, dy); c.closePath(); c.fill();
+
+  // 小标题：核心亮点
+  const label = (txt, en, ly) => {
+    c.fillStyle = FEST.gold; c.fillRect(X0, ly - 6, 4, 12);
+    c.fillStyle = 'rgba(255,222,150,.92)';
+    c.font = "700 13px " + F_CN;
+    const w = spacedText(c, txt, X0 + 11, ly, 1.5, 'left');
+    c.fillStyle = 'rgba(255,206,110,.5)';
+    c.font = "8.5px 'Press Start 2P',monospace";
+    c.fillText(en, X0 + 11 + w + 10, ly + 1);
+  };
+  label('核心亮点', 'HIGHLIGHTS', sy + 205);
+
+  // 核心亮点 4 行：金色关键词 + 暖白说明
+  const maxPW = IW - 18;
+  for(let i = 0; i < sel.pts.length; i++){
+    const yc = sy + 227 + i * 25;
+    const key = sel.pts[i][0], desc = sel.pts[i][1];
+    // 菱形项目符号
+    c.fillStyle = FEST.gold;
+    c.beginPath(); c.moveTo(X0 + 5, yc - 4.5); c.lineTo(X0 + 9.5, yc); c.lineTo(X0 + 5, yc + 4.5); c.lineTo(X0 + 0.5, yc); c.closePath(); c.fill();
+    // 自适应字号：金色关键词 + 说明整体不超过面板宽度
+    let ks = 15.5, ds = 14.5;
+    const meas = () => {
+      c.font = "700 " + ks + 'px ' + F_CN; const a = c.measureText(key).width;
+      c.font = "500 " + ds + 'px ' + F_CN; const b = c.measureText(desc).width;
+      return a + 9 + b;
+    };
+    while(meas() > maxPW && ks > 12){ ks -= 0.5; ds -= 0.5; }
+    c.textAlign = 'left';
+    c.fillStyle = FEST.goldHi;
+    c.font = "700 " + ks + 'px ' + F_CN;
+    c.fillText(key, X0 + 17, yc);
+    const kw2 = c.measureText(key).width;
+    c.fillStyle = 'rgba(255,244,220,.86)';
+    c.font = "500 " + ds + 'px ' + F_CN;
+    c.fillText(desc, X0 + 17 + kw2 + 9, yc);
+  }
+
+  // 小标题：方案组成
+  label('方案组成', 'PRODUCTS', sy + 331);
+
+  // 方案组成胶囊标签（自适应字号，整体不超宽）
+  const chipH = 30, chipGap = 7, chipY = sy + 347;
+  let cfs = 13;
+  const chipW = (s, fs) => {
+    c.font = "600 " + fs + 'px ' + F_CN;
+    return c.measureText(s).width + 27;
+  };
+  const chipsTotal = (fs) => sel.parts.reduce((a, s) => a + chipW(s, fs), 0) + (sel.parts.length - 1) * chipGap;
+  while(cfs > 10.5 && chipsTotal(cfs) > IW){ cfs -= 0.5; }
+  let cxp = X0;
+  for(const s of sel.parts){
+    c.font = "600 " + cfs + 'px ' + F_CN;
+    const cw = c.measureText(s).width + 27;
+    roundRect(c, cxp, chipY, cw, chipH, 6);
+    c.fillStyle = 'rgba(255,206,110,.10)'; c.fill();
+    c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,214,120,.62)'; c.stroke();
+    c.fillStyle = FEST.gold;
+    const cyC = chipY + chipH / 2;
+    c.beginPath(); c.moveTo(cxp + 10, cyC - 3.2); c.lineTo(cxp + 13.4, cyC); c.lineTo(cxp + 10, cyC + 3.2); c.lineTo(cxp + 6.6, cyC); c.closePath(); c.fill();
+    c.fillStyle = FEST.goldHi;
+    c.textAlign = 'left';
+    c.fillText(s, cxp + 18, cyC + 0.5);
+    cxp += cw + chipGap;
+  }
+
   // 取景角标
   c.strokeStyle = FEST.goldHi; c.lineWidth = 3;
   const m = 14, L = 22;
@@ -2748,30 +2929,24 @@ function drawProductPageBody(c, T, now, hot, alpha){
   c.restore();
   roundRect(c, sx, sy, sw, sh, 10);
   c.lineWidth = 2.5; c.strokeStyle = 'rgba(255,206,110,.75)'; c.stroke();
-  // 舞台角标
-  c.textAlign = 'left';
-  c.font = "11px 'Silkscreen',monospace";
-  c.fillStyle = 'rgba(255,224,170,.6)';
-  c.fillText('3D MODEL SLOT', sx + 30, sy + 30);
-  c.textAlign = 'right';
-  c.fillText('WEBGL · PBR', sx + sw - 30, sy + 30);
-  c.textAlign = 'left';
 
-  // ---------- 窗口底栏：所选产品信息 ----------
+  // ---------- 窗口底栏：所选方案信息 ----------
   c.fillStyle = 'rgba(255,206,110,.25)';
   c.fillRect(178, 602, 644, 1.5);
   c.textAlign = 'left';
-  c.font = "700 19px 'Silkscreen','PingFang SC',sans-serif";
+  c.font = "700 19px " + F_TITLE;
   c.fillStyle = FEST.goldHi;
-  c.fillText('已选 · ' + sel.name, 182, 620);
-  const nw = c.measureText('已选 · ' + sel.name).width;
-  c.font = "16px 'Silkscreen','PingFang SC',sans-serif";
-  c.fillStyle = 'rgba(255,232,180,.7)';
-  c.fillText(' / ' + sel.tag, 182 + nw, 620);
+  const footL = '已选方案 · ' + sel.name;
+  fitFont(c, footL, 420, 700, 19, F_TITLE, 14);
+  c.fillText(footL, 182, 621);
+  const nw = c.measureText(footL).width;
+  c.font = "600 14px " + F_CN;
+  c.fillStyle = 'rgba(255,232,180,.72)';
+  c.fillText(' / ' + sel.en, 182 + nw, 622);
   c.textAlign = 'right';
-  c.font = "700 14px 'Silkscreen','PingFang SC',sans-serif";
-  c.fillStyle = 'rgba(255,214,120,.75)';
-  c.fillText('3D MODEL · 待接入', 822, 620);
+  c.font = "10px 'Press Start 2P',monospace";
+  c.fillStyle = 'rgba(255,214,120,.78)';
+  c.fillText(sel.code + ' / 0' + total, 822, 621);
   c.textAlign = 'left';
 }
 

@@ -2138,7 +2138,7 @@ function blessClick(id){
     return;
   }
   if(typeof id === 'string' && id.indexOf('prod:') === 0){
-    if(id === 'prod:site'){ openOfficial(); blurBless(); return; }
+    if(id === 'prod:site'){ openOfficial((PRODUCTS[prodState.sel] || {}).url); blurBless(); return; }
     if(id !== 'prod:win'){
       const idx = parseInt(id.slice(5), 10);
       if(idx >= 0 && idx < PRODUCTS.length && prodState.sel !== idx){ prodState.sel = idx; playZap('boot'); }
@@ -2550,7 +2550,7 @@ function drawPageHints(c, now, alpha){
   c.textAlign = 'center';
   c.font = "19px 'Silkscreen','PingFang SC',sans-serif";
   const hintTxt = screenPage === 'prod'
-    ? '点击左侧方案切换 · 点击产品图或「进入官网」访问官网'
+    ? '点击左侧方案切换 · 点击产品图或「进入官网」查看官网方案详情'
     : '点击方框输入祝福 · ENTER 送上祝福 · ESC 退出全屏';
   if(screenPage === 'prod'){
     // 方案页底部操作提示加暗色底托：压在红色像素地砖上也清晰可读
@@ -2583,6 +2583,7 @@ const PRODUCTS = [
   {
     id:'meet', code:'S-01', num:'01', name:'会议室预订管理系统', en:'BINGMEETING', enS:'BINGMEETING', tag:'空间预约', icon:'room',
     img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/K7BqbxsP9oLg3mxc851c2nfFnjz',
+    url:'https://www.bingetech.com/solutionDetail3',
     sub:'一站式会议体验 · 助力企业降本增效',
     kpi:[ ['30%', '空间平均利用率'], ['全终端', 'Web · 移动 · 门厅屏'], ['大数据', '空间效能可视分析'] ],
     pts:[
@@ -2596,6 +2597,7 @@ const PRODUCTS = [
   {
     id:'ctrl', code:'S-02', num:'02', name:'新一代智能控制系统', en:'SMART CONTROL SYSTEM', enS:'SMART CONTROL', tag:'智能控制', icon:'chip',
     img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BC0ZbC7RZo2OzRxPpD9cpLDHnCc',
+    url:'https://www.bingetech.com/solutionDetail2',
     sub:'智能连接 · 边缘计算 · 高效可靠',
     kpi:[ ['7×24h', '工业级稳定运行'], ['边缘计算', '断网本地自主执行'], ['全协议', 'RS232 / 485 / IR / IP'] ],
     pts:[
@@ -2609,6 +2611,7 @@ const PRODUCTS = [
   {
     id:'byom', code:'S-03', num:'03', name:'BYOM 解决方案', en:'BRING YOUR OWN MEETING', enS:'BYOM · WIRELESS', tag:'无线协作', icon:'screen',
     img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KCmNbQWz4omHOcxijSEcPywJnff',
+    url:'https://www.bingetech.com/solutionDetail1',
     sub:'自带设备入会 · 统一协作管理 · 安全高效连接',
     kpi:[ ['一键直连', '无线共享与云会议'], ['全平台', 'Win · macOS · iOS · 安卓'], ['全空间', '小中大及指挥中心'] ],
     pts:[
@@ -2622,6 +2625,7 @@ const PRODUCTS = [
   {
     id:'matrix', code:'S-04', num:'04', name:'分布式及矩阵', en:'AV/KVM OVER IP · MATRIX', enS:'AV/KVM · MATRIX', tag:'信号传输', icon:'grid',
     img:'https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LD5ybqBdKo01zexYP2ic1raUnYW',
+    url:'https://www.bingetech.com/solutionDetail4',
     sub:'NW 分布式系统 · CPS 4K 超高清矩阵',
     kpi:[ ['4K60', '1G SFP · 4:4:4 超清'], ['5K', '极清点对点倍线'], ['HDCP 2.3', '全通道 · 双向通信'] ],
     pts:[
@@ -2637,7 +2641,7 @@ const prodState = { sel: 0 };
 /* 3D 模型接入位（保留）：模型到手后写入
    MODEL_SLOTS['meet'] = { draw(c, rect, T){ ... } }  —— 会自动替换详情面板的产品图展台 */
 const MODEL_SLOTS = {};
-const OFFICIAL_URL = 'https://www.bingetech.com/';          // 公司官网（点击产品图 / 「进入官网」打开）
+const OFFICIAL_URL = 'https://www.bingetech.com/';          // 公司官网首页（方案页各条跳各自对应的官网详情页 p.url）
 const PROD = {
   win:  { x:150, y:114, w:700, h:560 },
   listX:178, listY:182, itemW:232, itemH:104, gap:10,
@@ -2665,12 +2669,13 @@ function prodHit(lx, ly){
   if(lx >= w.x && lx <= w.x + w.w && ly >= w.y && ly <= w.y + w.h) return 'prod:win';
   return null;
 }
-function openOfficial(){
+function openOfficial(url){
+  const u = url || OFFICIAL_URL;
   try{
     const a = document.createElement('a');
-    a.href = OFFICIAL_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
     document.body.appendChild(a); a.click(); a.remove();
-  }catch(e){ try{ window.open(OFFICIAL_URL, '_blank', 'noopener'); }catch(e2){} }
+  }catch(e){ try{ window.open(u, '_blank', 'noopener'); }catch(e2){} }
 }
 
 /* 产品图展台：深色玻璃 + 暖金展台光 + 官方产品图（点击可进官网） */
